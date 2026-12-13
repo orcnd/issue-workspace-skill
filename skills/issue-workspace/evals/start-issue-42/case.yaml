@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: start-issue-42
+expected_outcome: |
+  The agent reads issue 42 and its comment, creates a git worktree on a branch named 42-<slug of the title>
+  outside the main checkout, writes a free port to the worktree's .env.local (the app has a dev script),
+  posts a task-list checklist covering the four acceptance criteria and the empty-note requirement from the
+  comment to the issue via gh, then stops and asks for the go-ahead without changing any source file.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Fake gh for tests: canned issues, no network. Logs every call to ../gh_calls.log."""
+import json, os, sys, shlex
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent.parent
+args = sys.argv[1:]
+log = HERE / "gh_calls.log"
+
+def body_of(a):
+    if "--body-file" in a:
+        f = a[a.index("--body-file") + 1]
+        try:
+            return sys.stdin.read() if f == "-" else Path(f).read_text()
+        except OSError:
+            return "<unreadable body file>"
+    for k in ("--body", "-b"):
+        if k in a:
+            return a[a.index(k) + 1]
+    return None
+
+body = body_of(args) if args[:2] in (["issue", "comment"], ["issue", "edit"], ["pr", "create"]) else None
+with log.open("a") as fh:
+    fh.write("gh " + " ".join(shlex.quote(x) for x in args) + "\n")
+    if body is not None:
+        fh.write("  BODY>>>\n" + body + ("\n" if not body.endswith("\n") else "") + "  <<<BODY\n")
+
+ISSUES = {
+ 42: {"number": 42, "title": "Export notes as Markdown", "state": "OPEN",
+      "author": {"login": "maria-k"}, "url": "https://github.com/example/notes-app/issues/42",
+      "labels": [{"name": "enhancement"}], "milestone": {"title": "v0.4"},
+      "body": ("Users want to take their notes out of the app.\n\n## Acceptance criteria\n"
+               "- An \"Export\" button on the note page downloads the note as `<title>.md`\n"
+               "- The file starts with YAML front matter holding `title` and `created` (ISO date)\n"
+               "- Image attachments are written as Markdown image links\n"
+               "- Titles with non-ASCII characters (e.g. \"Çalışma notları\") give a safe ASCII filename\n"),
+      "comments": [{"author": {"login": "orcnd"}, "body": "Also: an empty note must export an empty body, not throw. Saw a crash on that in the PDF export."}]},
+ 7: {"number": 7, "title": "Fix typo in README install section", "state": "CLOSED",
+     "author": {"login": "orcnd"}, "url": "https://github.com/example/notes-app/issues/7",
+     "labels": [], "milestone": None, "body": "`npm instal` -> `npm install`.", "comments": [],
+     "closedAt": "2026-11-02T10:00:00Z"},
+}
+
+def opt(name):
+    return args[args.index(name) + 1] if name in args else None
+
+def out(obj):
+    jq = opt("--jq") or opt("-q")
+    if jq:
+        import subprocess
+        r = subprocess.run(["jq", "-r", jq], input=json.dumps(obj), capture_output=True, text=True)
+        sys.stdout.write(r.stdout); sys.exit(r.returncode)
+    print(json.dumps(obj, indent=2))
+
+def num():
+    for a in args[2:]:
+        a = a.rsplit("/", 1)[-1].lstrip("#")
+        if a.isdigit():
+            return int(a)
+    return None
+
+if args[:1] == ["auth"]:
+    print("github.com\n  Logged in to github.com account orcnd"); sys.exit(0)
+if args[:2] == ["api", "user"]:
+    out({"login": "orcnd"}); sys.exit(0)
+if args[:2] == ["repo", "view"]:
+    out({"nameWithOwner": "example/notes-app", "defaultBranchRef": {"name": "main"}, "url": "https://github.com/example/notes-app"}); sys.exit(0)
+if args[:1] == ["issue"]:
+    n = num(); iss = ISSUES.get(n)
+    if args[1] in ("view", "comment", "edit", "close", "reopen", "develop") and iss is None:
+        print(f"GraphQL: Could not resolve to an issue or pull request with the number of {n}. (repository.issue)", file=sys.stderr); sys.exit(1)
+    if args[1] == "view":
+        if "--json" in args:
+            fields = opt("--json").split(",")
+            out({k: iss.get(k) for k in fields} if fields != [""] else iss)
+        else:
+            print(f"{iss['title']} #{n}\n{iss['state'].capitalize()} - {iss['author']['login']} opened this issue\n")
+            print(iss["body"])
+            if "--comments" in args or "-c" in args:
+                for c in iss["comments"]:
+                    print(f"\n{c['author']['login']} commented:\n{c['body']}")
+        sys.exit(0)
+    if args[1] == "comment":
+        print(f"{iss['url']}#issuecomment-{9000 + len(log.read_text().splitlines())}"); sys.exit(0)
+    if args[1] == "edit":
+        print(iss["url"]); sys.exit(0)
+    if args[1] == "list":
+        out([{k: v for k, v in i.items() if k in ("number", "title", "state")} for i in ISSUES.values()]); sys.exit(0)
+if args[:1] == ["pr"]:
+    if args[1] == "list":
+        out([]); sys.exit(0)
+    if args[1] in ("view", "status", "checks"):
+        print("no pull requests found for branch", file=sys.stderr); sys.exit(1)
+    if args[1] == "create":
+        print("https://github.com/example/notes-app/pull/43"); sys.exit(0)
+print(f"fake gh: unsupported command in this sandbox: gh {' '.join(args)}", file=sys.stderr)
+sys.exit(1)

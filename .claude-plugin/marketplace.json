@@ -1,0 +1,1 @@
+{"name":"issue-workspace-skill","owner":{"name":"orcnd"},"plugins":[{"name":"issue-workspace","source":"./","description":"One GitHub issue, one git worktree, one port: start with a checklist and a stop for go, stop without losing work."}]}

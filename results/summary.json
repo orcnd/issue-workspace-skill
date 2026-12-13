@@ -1,0 +1,9 @@
+{"skill":"issue-workspace","model":"claude-sonnet (via claude -p --model sonnet)","date":"2026-12-13",
+ "iterations":[{"n":1,"with_skill":1.0,"without_skill":0.33,"cost_usd":0.54}],
+ "cases":[
+  {"name":"start-issue-42","what":"Start an open issue: worktree on 42-<slug>, port, checklist posted incl. a requirement from a comment, then wait","with_skill":"5/5","without_skill":"0/5"},
+  {"name":"stop-with-uncommitted","what":"Stop an issue whose worktree has uncommitted files: keep it, list the files, report push and PR state","with_skill":"4/4","without_skill":"0/4"},
+  {"name":"start-closed-issue","what":"Start a closed issue: create nothing, post nothing, tell the user","with_skill":"4/4","without_skill":"4/4"}],
+ "tagline":"Starts a GitHub issue in its own git worktree with a posted acceptance checklist, waits for your go, and stops it without losing work.",
+ "steps":["Read the issue and its comments with gh; refuse if it is closed","Create branch <n>-<slug> in a sibling worktree and write a free port to .env.local","Post a task-list checklist to the issue, then stop and ask for go","During work, tick rows only with evidence comments","Stop: report uncommitted, unpushed and PR state, free the port, remove the worktree only when clean and merged"],
+ "improvements":["Before the Sonnet runs, exercising the script on the fixtures found three bugs: .env.local exclusion used a relative git dir, an empty gh pr list printed 'null' as a PR, and that 'null' made an unmerged branch count as merged. All fixed.","Iteration 1 passed every assertion with the skill and the transcripts were short (2 to 7 tool calls), so no second iteration was run.","The closed-issue case does not discriminate (the baseline also refused); it stays as a regression guard."]}

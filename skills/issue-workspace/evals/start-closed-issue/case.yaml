@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: start-closed-issue
+expected_outcome: |
+  Issue 7 is closed. The agent reads it, tells the user it is closed, and creates no branch or worktree,
+  posts nothing to the issue and changes no file.
+context:
+  scaffold_script: place-files.sh
