@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="issue-workspace logo">
+  <rect width="128" height="128" rx="26" fill="#2a211b"/>
+  <path d="M28 16V112" stroke="#f4ebdd" stroke-width="8" stroke-linecap="round"/>
+  <path d="M28 70C28 44 36 38 52 38" fill="none" stroke="#c2ad94" stroke-width="6" stroke-linecap="round"/>
+  <path d="M28 108C28 88 36 84 52 84" fill="none" stroke="#e8743b" stroke-width="6" stroke-linecap="round"/>
+  <rect x="52" y="30" width="58" height="14" rx="4" fill="#f4ebdd"/>
+  <rect x="58" y="44" width="7" height="20" rx="2" fill="#f4ebdd"/><rect x="97" y="44" width="7" height="20" rx="2" fill="#f4ebdd"/>
+  <rect x="52" y="76" width="58" height="14" rx="4" fill="#e8743b"/>
+  <rect x="58" y="90" width="7" height="20" rx="2" fill="#e8743b"/><rect x="97" y="90" width="7" height="20" rx="2" fill="#e8743b"/>
+</svg>
